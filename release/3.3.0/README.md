@@ -15,6 +15,24 @@ vLLM values의 기본 이미지와 저장소 설정은 `release/3.2.1`을 유지
 `{{ eva_agent_nfs_share_path }}/vllm-cache`를 사용합니다. 실제 e2e의
 `/data/share/eva-agent/vllm-cache`는 `tmp_release`의 환경별 override로 유지합니다.
 
+## vLLM K3s GPU 2장 프로파일
+
+서버에 장착된 GPU와 이미지 레지스트리에 맞는 values 파일을 선택합니다.
+
+| GPU 구성 | Docker Hub | Harbor |
+| --- | --- | --- |
+| RTX PRO 5000 Blackwell 72 GB × 2 | [values-k3s.PRO5000-72GBx2.docker.yaml](eva-agent-vllm/values-k3s.PRO5000-72GBx2.docker.yaml) | [values-k3s.PRO5000-72GBx2.harbor.yaml](eva-agent-vllm/values-k3s.PRO5000-72GBx2.harbor.yaml) |
+| NVIDIA L40S × 2 | [values-k3s.L40sx2.docker.yaml](eva-agent-vllm/values-k3s.L40sx2.docker.yaml) | [values-k3s.L40sx2.harbor.yaml](eva-agent-vllm/values-k3s.L40sx2.harbor.yaml) |
+
+두 프로파일은 GPU 2장을 vLLM과 Vision에 한 장씩 전용으로 할당하는 K3s 서버를
+기준으로 합니다. vLLM 복제본 1개가 `nvidia.com/gpu` 리소스 1개로 Qwen3.5 9B FP8을
+실행합니다. vLLM은 `gpuMemoryUtilization: 0.9`를 기준으로 KV 캐시 크기를 자동으로
+산정합니다. Harbor values를 적용할 때는 `harbor_url`과
+`eva_agent_nfs_share_path`를 배포 환경 값으로 치환합니다.
+
+선택한 파일을 의존성 설치 script의 `--vllm-values`에 지정하고,
+`--vllm-chart-version`으로 사용할 3.3.x 차트 버전을 지정합니다.
+
 ## AWS 인증 갱신 위치
 
 저장소 루트의 `install_eva_agent.sh`는 기본으로 local AWS `default` profile을 읽어 namespace의 `aws-credentials` Secret을 갱신합니다. 다른 profile은 `--profile`로 지정할 수 있습니다. ECR 로그인 hook과 CronJob이 이 Secret을 사용해 `eva-agent-dockerconfig` pull Secret을 새 registry로 갱신합니다. GitHub CI OIDC publisher Role과 cluster runtime 인증은 별도입니다. 자격 증명 값은 로그에 출력하지 않습니다.
@@ -46,7 +64,7 @@ cp -a release/3.3.0 .values-3.3.0
   --components vllm \
   --vllm-chart-version 3.3.0 \
   --aws-credential default \
-  --vllm-values .values-3.3.0/eva-agent-vllm/values-k3s.PRO5000x3.docker.yaml
+  --vllm-values .values-3.3.0/eva-agent-vllm/values-k3s.PRO5000-72GBx2.docker.yaml
 ```
 
 ## Qdrant 적용 전 확인
