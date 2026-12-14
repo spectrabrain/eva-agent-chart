@@ -19,6 +19,7 @@ Options:
   --base-dir <dir>           Base directory with values/plugin folders (default: pwd)
   --components <target>      Install target: both, qdrant, or vllm (default: both)
   --qdrant-chart-version <v> Qdrant chart version (default: 1.18.2)
+                             Other versions use the configured qdrant Helm repo
   --vllm-chart-version <v>   vLLM chart version (default: 3.3.0)
   --qdrant-values <file>     Extra values file for Qdrant (repeatable)
   --vllm-values <file>       Extra values file for vLLM (repeatable)
@@ -43,7 +44,8 @@ NS="${NS:-eva-agent}"
 RELEASE_VERSION="${RELEASE_VERSION:-3.3.0}"
 BASE_DIR="${BASE_DIR:-$(pwd)}"
 COMPONENTS="${COMPONENTS:-both}"
-QDRANT_CHART_VERSION="${QDRANT_CHART_VERSION:-1.18.2}"
+MIRRORED_QDRANT_CHART_VERSION=1.18.2
+QDRANT_CHART_VERSION="${QDRANT_CHART_VERSION:-${MIRRORED_QDRANT_CHART_VERSION}}"
 VLLM_CHART_VERSION="${VLLM_CHART_VERSION:-3.3.0}"
 AWS_PROFILE_NAME="${AWS_PROFILE_NAME:-}"
 AWS_SECRET_NAME="${AWS_SECRET_NAME:-aws-credentials}"
@@ -105,7 +107,12 @@ if [ -n "${AWS_PROFILE_NAME}" ]; then
   command -v aws >/dev/null 2>&1 || { echo "[ERROR] aws CLI not found (required for --aws-credential)" >&2; exit 1; }
 fi
 
-if [ "${INSTALL_VLLM}" = true ]; then
+qdrant_chart=qdrant/qdrant
+if [ "${QDRANT_CHART_VERSION}" = "${MIRRORED_QDRANT_CHART_VERSION}" ]; then
+  qdrant_chart=eva-agent/qdrant
+fi
+
+if [ "${INSTALL_VLLM}" = true ] || { [ "${INSTALL_QDRANT}" = true ] && [ "${qdrant_chart}" = eva-agent/qdrant ]; }; then
   helm repo add eva-agent https://raw.githubusercontent.com/spectrabrain/eva-agent-chart/chartmuseum --force-update
   helm repo update eva-agent
 fi
@@ -221,7 +228,7 @@ if [ -n "${AWS_PROFILE_NAME}" ]; then
 fi
 
 if [ "${INSTALL_QDRANT}" = true ]; then
-  helm upgrade --install eva-agent-qdrant qdrant/qdrant \
+  helm upgrade --install eva-agent-qdrant "${qdrant_chart}" \
     --version="${QDRANT_CHART_VERSION}" \
     -n "${NS}" \
     "${qdrant_values_args[@]}" \

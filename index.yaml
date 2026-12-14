@@ -407,4 +407,31 @@ entries:
     urls:
     - https://raw.githubusercontent.com/spectrabrain/eva-agent-chart/chartmuseum/eva-agent-vllm-0.1.8.tgz
     version: 0.1.8
+  qdrant:
+  - annotations:
+      artifacthub.io/category: database
+      artifacthub.io/changes: |
+        - kind: added
+          description: Update Qdrant to v1.18.2
+    apiVersion: v2
+    appVersion: v1.18.2
+    created: "2026-06-04T07:29:31.357707843Z"
+    description: Qdrant - Vector Database for the next generation of AI applications.
+    digest: 7ccdd09343a4b6f6546309e2d0ca31f8034f83883fd9362388d19b2a74fdcea0
+    home: https://qdrant.tech
+    icon: https://qdrant.github.io/qdrant-helm/logo_with_text.svg
+    keywords:
+    - vector database
+    maintainers:
+    - email: info@qdrant.com
+      name: qdrant
+      url: https://github.com/qdrant
+    name: qdrant
+    sources:
+    - https://github.com/qdrant/qdrant
+    - https://github.com/qdrant/qdrant-helm
+    type: application
+    urls:
+    - https://raw.githubusercontent.com/spectrabrain/eva-agent-chart/chartmuseum/qdrant-1.18.2.tgz
+    version: 1.18.2
 generated: "2026-12-09T21:22:24.596248719+09:00"
